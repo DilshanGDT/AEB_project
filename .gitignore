@@ -25,4 +25,9 @@ Thumbs.db
 *.log
 
 # Project specific files
-aeb_project_background.txt
+AEB_PROJECT_BACKGROUND.txt
+DATABASE_SCHEMA.md
+API_SPEC.md
+OPEN_API.yaml
+CLAUDE.md
+EXECUTION.md
