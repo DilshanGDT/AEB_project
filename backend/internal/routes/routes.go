@@ -19,6 +19,8 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 	authHandler := handlers.NewAuthHandler(db, cfg)
 	userHandler := handlers.NewUserHandler(db)
 	settingsHandler := handlers.NewSettingsHandler(db)
+	violatorHandler := handlers.NewViolatorHandler(db)
+	auditHandler := handlers.NewAuditHandler(db)
 
 	api := router.Group("/api")
 	{
@@ -33,7 +35,33 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 			protected.POST("/auth/logout", authHandler.Logout)
 			protected.GET("/auth/me", authHandler.Me)
 			protected.PUT("/auth/password", authHandler.ChangePassword)
+
 			protected.GET("/settings/interest-rates", settingsHandler.ListInterestRates)
+
+			// Bond Violators (Read-Only)
+			protected.GET("/violators", violatorHandler.ListViolators)
+			protected.GET("/violators/filter-options", violatorHandler.GetFilterOptions)
+			protected.GET("/violators/:upfNumber", violatorHandler.GetViolator)
+			protected.GET("/violators/:upfNumber/interest-ledger", violatorHandler.GetInterestLedger)
+
+			// Audit Logs (Read-Only)
+			protected.GET("/audit-logs", auditHandler.ListAuditLogs)
+
+			// Operational CRUD Administrators (excludes BURSAR)
+			crudAdmin := protected.Group("")
+			crudAdmin.Use(middleware.RequireRoles(
+				models.RoleMasterAdmin,
+				models.RoleAEDHandler,
+				models.RoleDeputyRegistrar,
+				models.RoleAssistantRegistrar,
+			))
+			{
+				crudAdmin.POST("/violators", violatorHandler.CreateViolator)
+				crudAdmin.PUT("/violators/:upfNumber", violatorHandler.UpdateViolator)
+				crudAdmin.DELETE("/violators/:upfNumber", violatorHandler.DeleteViolator)
+				crudAdmin.POST("/violators/:upfNumber/transfer-to-old", violatorHandler.TransferToOld)
+				crudAdmin.POST("/violators/:upfNumber/recalculate-interest", violatorHandler.RecalculateSingleInterest)
+			}
 
 			// MASTER_ADMIN only: Staff account provisioning
 			masterOnly := protected.Group("")
