@@ -20,6 +20,8 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 	userHandler := handlers.NewUserHandler(db)
 	settingsHandler := handlers.NewSettingsHandler(db)
 	violatorHandler := handlers.NewViolatorHandler(db)
+	paymentHandler := handlers.NewPaymentHandler(db)
+	upfHandler := handlers.NewUPFHandler(db)
 	auditHandler := handlers.NewAuditHandler(db)
 
 	api := router.Group("/api")
@@ -43,6 +45,8 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 			protected.GET("/violators/filter-options", violatorHandler.GetFilterOptions)
 			protected.GET("/violators/:upfNumber", violatorHandler.GetViolator)
 			protected.GET("/violators/:upfNumber/interest-ledger", violatorHandler.GetInterestLedger)
+			protected.GET("/violators/:upfNumber/payments", paymentHandler.GetPayments)
+			protected.GET("/violators/:upfNumber/upf-applications", upfHandler.ListUPFApplications)
 
 			// Audit Logs (Read-Only)
 			protected.GET("/audit-logs", auditHandler.ListAuditLogs)
@@ -61,6 +65,13 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 				crudAdmin.DELETE("/violators/:upfNumber", violatorHandler.DeleteViolator)
 				crudAdmin.POST("/violators/:upfNumber/transfer-to-old", violatorHandler.TransferToOld)
 				crudAdmin.POST("/violators/:upfNumber/recalculate-interest", violatorHandler.RecalculateSingleInterest)
+
+				crudAdmin.POST("/violators/:upfNumber/payments", paymentHandler.CreatePayment)
+				crudAdmin.PUT("/violators/:upfNumber/payments/:paymentId", paymentHandler.UpdatePayment)
+				crudAdmin.DELETE("/violators/:upfNumber/payments/:paymentId", paymentHandler.DeletePayment)
+
+				crudAdmin.POST("/violators/:upfNumber/upf-applications", upfHandler.CreateUPFApplication)
+				crudAdmin.PATCH("/upf-applications/:id/settle", upfHandler.SettleUPFApplication)
 			}
 
 			// MASTER_ADMIN only: Staff account provisioning
