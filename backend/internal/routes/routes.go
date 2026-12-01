@@ -23,6 +23,7 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 	paymentHandler := handlers.NewPaymentHandler(db)
 	upfHandler := handlers.NewUPFHandler(db)
 	auditHandler := handlers.NewAuditHandler(db)
+	reportHandler := handlers.NewReportHandler(db, violatorHandler)
 
 	api := router.Group("/api")
 	{
@@ -40,13 +41,20 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 
 			protected.GET("/settings/interest-rates", settingsHandler.ListInterestRates)
 
-			// Bond Violators (Read-Only)
+			// Bond Violators, Payments, UPF & Interest Ledgers (Read-Only)
 			protected.GET("/violators", violatorHandler.ListViolators)
 			protected.GET("/violators/filter-options", violatorHandler.GetFilterOptions)
 			protected.GET("/violators/:upfNumber", violatorHandler.GetViolator)
+			protected.GET("/violators/:upfNumber/payment-sheet/pdf", reportHandler.ExportIndividualPaymentSheetPDF)
 			protected.GET("/violators/:upfNumber/interest-ledger", violatorHandler.GetInterestLedger)
 			protected.GET("/violators/:upfNumber/payments", paymentHandler.GetPayments)
 			protected.GET("/violators/:upfNumber/upf-applications", upfHandler.ListUPFApplications)
+
+			// Dashboard Analytics, Statutory Reports 1-7 & Exports (Read-Only)
+			protected.GET("/dashboard/overview", reportHandler.GetDashboardOverview)
+			protected.GET("/reports/:reportId", reportHandler.GetReportTable)
+			protected.GET("/reports/:reportId/export/pdf", reportHandler.ExportReportPDF)
+			protected.GET("/reports/:reportId/export/xlsx", reportHandler.ExportReportXLSX)
 
 			// Audit Logs (Read-Only)
 			protected.GET("/audit-logs", auditHandler.ListAuditLogs)
