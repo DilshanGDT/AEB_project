@@ -18,6 +18,7 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 	healthHandler := handlers.NewHealthHandler(db)
 	authHandler := handlers.NewAuthHandler(db, cfg)
 	userHandler := handlers.NewUserHandler(db)
+	settingsHandler := handlers.NewSettingsHandler(db)
 
 	api := router.Group("/api")
 	{
@@ -32,6 +33,7 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 			protected.POST("/auth/logout", authHandler.Logout)
 			protected.GET("/auth/me", authHandler.Me)
 			protected.PUT("/auth/password", authHandler.ChangePassword)
+			protected.GET("/settings/interest-rates", settingsHandler.ListInterestRates)
 
 			// MASTER_ADMIN only: Staff account provisioning
 			masterOnly := protected.Group("")
@@ -40,6 +42,10 @@ func SetupRoutes(router *gin.Engine, db *sql.DB, cfg *configs.Config) {
 				masterOnly.GET("/users", userHandler.ListUsers)
 				masterOnly.POST("/users", userHandler.CreateUser)
 				masterOnly.PATCH("/users/:id", userHandler.UpdateUser)
+
+				masterOnly.POST("/settings/interest-rates", settingsHandler.CreateInterestRate)
+				masterOnly.PUT("/settings/interest-rates/:year", settingsHandler.UpdateInterestRate)
+				masterOnly.POST("/interest/recalculate-all", settingsHandler.RecalculateAllInterest)
 			}
 		}
 	}

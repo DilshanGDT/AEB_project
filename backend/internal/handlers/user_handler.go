@@ -47,6 +47,10 @@ func (h *UserHandler) ListUsers(c *gin.Context) {
 		}
 		users = append(users, u)
 	}
+	if err := rows.Err(); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Error reading user records"})
+		return
+	}
 
 	c.JSON(http.StatusOK, users)
 }
