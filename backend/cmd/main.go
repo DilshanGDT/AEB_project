@@ -15,6 +15,10 @@ func main() {
 	// Load configuration
 	cfg := configs.LoadConfig()
 
+	if cfg.AppEnv == "production" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+
 	// Connect to MySQL
 	db := database.ConnectDB(cfg)
 	defer db.Close()
@@ -24,9 +28,10 @@ func main() {
 
 	// Initialize Gin
 	router := gin.Default()
+	_ = router.SetTrustedProxies(nil)
 
 	// Configure routes
-	routes.SetupRoutes(router, db)
+	routes.SetupRoutes(router, db, cfg)
 
 	// Start HTTP server
 	log.Println("AEB Bond Management Backend Started")
