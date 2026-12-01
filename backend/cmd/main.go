@@ -19,6 +19,9 @@ func main() {
 	db := database.ConnectDB(cfg)
 	defer db.Close()
 
+	// Run schema migrations and seed initial records
+	database.RunMigrationsAndSeed(db, cfg)
+
 	// Initialize Gin
 	router := gin.Default()
 
@@ -26,13 +29,10 @@ func main() {
 	routes.SetupRoutes(router, db)
 
 	// Start HTTP server
-	log.Println("Successfully connected to MySQL database!")
 	log.Println("AEB Bond Management Backend Started")
-	log.Println("Server running at http://localhost:8080")
+	log.Printf("Server running at http://localhost:%s\n", cfg.ServerPort)
 
-	err := router.Run(":8080")
-
-	if err != nil {
+	if err := router.Run(":" + cfg.ServerPort); err != nil {
 		log.Fatal("Failed to start server:", err)
 	}
 }
