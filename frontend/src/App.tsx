@@ -7,17 +7,9 @@ import { DashboardPage } from './pages/DashboardPage'
 import { RegisterViolatorPage } from './pages/RegisterViolatorPage'
 import { ViolatorsDirectoryPage } from './pages/ViolatorsDirectoryPage'
 import { ViolatorDetailPage } from './pages/ViolatorDetailPage'
-
-function ComingSoonView({ title }: { title: string }) {
-  return (
-    <div className="card">
-      <h2 style={{ marginTop: 0 }}>{title}</h2>
-      <p style={{ color: '#475569', marginBottom: 0 }}>
-        This view will be implemented in the next step.
-      </p>
-    </div>
-  )
-}
+import { AuditLogsPage } from './pages/AuditLogsPage'
+import { InterestRatesPage } from './pages/InterestRatesPage'
+import { UsersManagementPage } from './pages/UsersManagementPage'
 
 export default function App() {
   return (
@@ -52,12 +44,12 @@ export default function App() {
             />
             <Route path="violators" element={<ViolatorsDirectoryPage />} />
             <Route path="violators/:upfNumber" element={<ViolatorDetailPage />} />
-            <Route path="audit-logs" element={<ComingSoonView title="System Audit Logs (Step 11)" />} />
+            <Route path="audit-logs" element={<AuditLogsPage />} />
             <Route
               path="settings/interest-rates"
               element={
                 <ProtectedRoute allowedRoles={['MASTER_ADMIN']}>
-                  <ComingSoonView title="Annual CBSL AWLR Interest Rates (Step 11)" />
+                  <InterestRatesPage />
                 </ProtectedRoute>
               }
             />
@@ -65,7 +57,7 @@ export default function App() {
               path="users"
               element={
                 <ProtectedRoute allowedRoles={['MASTER_ADMIN']}>
-                  <ComingSoonView title="Staff User Management (Step 11)" />
+                  <UsersManagementPage />
                 </ProtectedRoute>
               }
             />
