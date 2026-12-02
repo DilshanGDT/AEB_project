@@ -134,6 +134,11 @@
 .sidebar {
   width: 252px;
   flex-shrink: 0;
+  position: sticky;
+  top: 62px;
+  height: calc(100vh - 62px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: #1e293b;
   color: #e2e8f0;
   display: flex;
