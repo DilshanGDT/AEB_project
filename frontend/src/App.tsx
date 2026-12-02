@@ -1,25 +1,17 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
-import { useAuth } from './context/auth-context'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { AppLayout } from './components/AppLayout'
 import { LoginPage } from './pages/LoginPage'
+import { DashboardPage } from './pages/DashboardPage'
 
-function TempHomeShell() {
-  const { user, logout } = useAuth()
+function ComingSoonView({ title }: { title: string }) {
   return (
-    <div style={{ padding: '32px', maxWidth: '720px', margin: '0 auto' }}>
-      <div className="card">
-        <h2 style={{ marginTop: 0 }}>Authenticated as {user?.full_name}</h2>
-        <p>
-          <strong>Email:</strong> {user?.email} | <strong>Role:</strong> {user?.role}
-        </p>
-        <p style={{ color: '#475569' }}>
-          Cookie-based authentication is verified and working. Ready for Step 8 (Split-Screen Layout, Dashboard Charts & Statutory Report Tables 1–7).
-        </p>
-        <button className="btn btn-secondary" onClick={() => void logout()}>
-          Test Logout
-        </button>
-      </div>
+    <div className="card">
+      <h2 style={{ marginTop: 0 }}>{title}</h2>
+      <p style={{ color: '#475569', marginBottom: 0 }}>
+        This view will be implemented in the next step.
+      </p>
     </div>
   )
 }
@@ -30,14 +22,52 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+
           <Route
-            path="/*"
+            path="/"
             element={
               <ProtectedRoute>
-                <TempHomeShell />
+                <AppLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<DashboardPage />} />
+            <Route
+              path="register"
+              element={
+                <ProtectedRoute
+                  allowedRoles={[
+                    'MASTER_ADMIN',
+                    'AED_HANDLER',
+                    'DEPUTY_REGISTRAR',
+                    'ASSISTANT_REGISTRAR',
+                  ]}
+                >
+                  <ComingSoonView title="Register Bond Violator (Step 9)" />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="violators" element={<ComingSoonView title="All Bond Violators Directory (Step 9)" />} />
+            <Route path="violators/:upfNumber" element={<ComingSoonView title="Bond Violator Profile & Ledger (Step 10)" />} />
+            <Route path="audit-logs" element={<ComingSoonView title="System Audit Logs (Step 11)" />} />
+            <Route
+              path="settings/interest-rates"
+              element={
+                <ProtectedRoute allowedRoles={['MASTER_ADMIN']}>
+                  <ComingSoonView title="Annual CBSL AWLR Interest Rates (Step 11)" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="users"
+              element={
+                <ProtectedRoute allowedRoles={['MASTER_ADMIN']}>
+                  <ComingSoonView title="Staff User Management (Step 11)" />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
