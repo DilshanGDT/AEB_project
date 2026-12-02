@@ -4,6 +4,8 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { AppLayout } from './components/AppLayout'
 import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { RegisterViolatorPage } from './pages/RegisterViolatorPage'
+import { ViolatorsDirectoryPage } from './pages/ViolatorsDirectoryPage'
 
 function ComingSoonView({ title }: { title: string }) {
   return (
@@ -43,12 +45,15 @@ export default function App() {
                     'ASSISTANT_REGISTRAR',
                   ]}
                 >
-                  <ComingSoonView title="Register Bond Violator (Step 9)" />
+                  <RegisterViolatorPage />
                 </ProtectedRoute>
               }
             />
-            <Route path="violators" element={<ComingSoonView title="All Bond Violators Directory (Step 9)" />} />
-            <Route path="violators/:upfNumber" element={<ComingSoonView title="Bond Violator Profile & Ledger (Step 10)" />} />
+            <Route path="violators" element={<ViolatorsDirectoryPage />} />
+            <Route
+              path="violators/:upfNumber"
+              element={<ComingSoonView title="Bond Violator Profile & Ledger (Step 10)" />}
+            />
             <Route path="audit-logs" element={<ComingSoonView title="System Audit Logs (Step 11)" />} />
             <Route
               path="settings/interest-rates"
