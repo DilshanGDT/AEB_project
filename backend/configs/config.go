@@ -3,6 +3,7 @@ package configs
 import (
 	"log"
 	"os"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -37,14 +38,20 @@ func LoadConfig() *Config {
 		DBUser:               getEnv("DB_USER", "root"),
 		DBPassword:           getEnv("DB_PASSWORD", ""),
 		DBName:               getEnv("DB_NAME", "aeb_bond_management"),
-		JWTSecret:            os.Getenv("JWT_SECRET"),
+		JWTSecret:            strings.TrimSpace(os.Getenv("JWT_SECRET")),
 		InitialAdminName:     getEnv("INITIAL_ADMIN_NAME", "System Master Admin"),
-		InitialAdminEmail:    getEnv("INITIAL_ADMIN_EMAIL", "admin@pdn.ac.lk"),
-		InitialAdminPassword: getEnv("INITIAL_ADMIN_PASSWORD", "AdminAED@2026"),
+		InitialAdminEmail:    strings.TrimSpace(os.Getenv("INITIAL_ADMIN_EMAIL")),
+		InitialAdminPassword: os.Getenv("INITIAL_ADMIN_PASSWORD"),
 	}
 
 	if len(cfg.JWTSecret) < 32 {
 		log.Fatal("FATAL: JWT_SECRET must be set in .env and be at least 32 characters long")
+	}
+	if cfg.InitialAdminEmail == "" {
+		log.Fatal("FATAL: INITIAL_ADMIN_EMAIL must be set in .env")
+	}
+	if len(cfg.InitialAdminPassword) < 10 {
+		log.Fatal("FATAL: INITIAL_ADMIN_PASSWORD must be set in .env and be at least 10 characters long")
 	}
 
 	return cfg
