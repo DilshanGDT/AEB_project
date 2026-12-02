@@ -6,6 +6,7 @@ import { LoginPage } from './pages/LoginPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { RegisterViolatorPage } from './pages/RegisterViolatorPage'
 import { ViolatorsDirectoryPage } from './pages/ViolatorsDirectoryPage'
+import { ViolatorDetailPage } from './pages/ViolatorDetailPage'
 
 function ComingSoonView({ title }: { title: string }) {
   return (
@@ -50,10 +51,7 @@ export default function App() {
               }
             />
             <Route path="violators" element={<ViolatorsDirectoryPage />} />
-            <Route
-              path="violators/:upfNumber"
-              element={<ComingSoonView title="Bond Violator Profile & Ledger (Step 10)" />}
-            />
+            <Route path="violators/:upfNumber" element={<ViolatorDetailPage />} />
             <Route path="audit-logs" element={<ComingSoonView title="System Audit Logs (Step 11)" />} />
             <Route
               path="settings/interest-rates"
